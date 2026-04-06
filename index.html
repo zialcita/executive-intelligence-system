@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive Intelligence System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0D0D0D;color:#E8E4DC;font-family:Georgia,serif;min-height:100vh}
+.hdr{padding:18px 32px;border-bottom:1px solid #1E1E1E;display:flex;align-items:center;justify-content:space-between;background:#0D0D0D;position:sticky;top:0;z-index:10}
+.logo{font-size:11px;letter-spacing:.25em;color:#6B6560;font-family:monospace;text-transform:uppercase}
+.badge{font-size:11px;letter-spacing:.2em;color:#6B6560;font-family:monospace}
+.main{max-width:700px;margin:0 auto;padding:0 24px 80px}
+.pbar{display:flex;gap:5px;padding-top:24px;margin-bottom:36px}
+.pseg{flex:1;height:3px;border-radius:2px;transition:background .3s}
+.lbl{display:block;font-size:11px;letter-spacing:.15em;color:#6B6560;margin-bottom:8px;font-family:monospace;text-transform:uppercase}
+input,select,textarea{width:100%;background:transparent;border:none;border-bottom:1px solid #2A2A2A;color:#E8E4DC;font-size:15px;padding:9px 0;outline:none;font-family:Georgia,serif;transition:border-color .2s}
+select{appearance:none;background:#111;cursor:pointer}
+textarea{resize:none;overflow:hidden}
+input:focus,select:focus,textarea:focus{border-bottom-color:var(--ac,#C8A96E)}
+.btn{padding:12px 28px;border:none;font-size:11px;letter-spacing:.2em;font-family:monospace;cursor:pointer;text-transform:uppercase;font-weight:700;transition:opacity .2s;display:inline-block}
+.btn:hover{opacity:.75}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-out{padding:11px 24px;background:transparent;color:#6B6560;border:1px solid #2A2A2A;font-size:11px;letter-spacing:.2em;font-family:monospace;cursor:pointer;text-transform:uppercase;transition:opacity .2s;display:inline-block}
+.btn-out:hover{opacity:.7}
+.btn-ghost{background:transparent;color:#6B6560;border:none;font-size:11px;letter-spacing:.1em;font-family:monospace;cursor:pointer;padding:8px 0}
+.btn-sm{padding:7px 14px;background:transparent;border:1px solid #2A2A2A;font-size:10px;letter-spacing:.15em;font-family:monospace;cursor:pointer;text-transform:uppercase;color:#6B6560;transition:all .2s}
+.btn-sm:hover{color:#E8E4DC;border-color:#444}
+.fgrp{margin-bottom:24px}
+.chat-ai{padding:16px 20px;border-left:2px solid #C8A96E;background:#111;margin-bottom:20px}
+.chat-user{margin-bottom:20px}
+.crole{font-size:10px;letter-spacing:.2em;font-family:monospace;text-transform:uppercase;margin-bottom:7px}
+.ctext{font-size:15px;line-height:1.8;color:#C0BCB4;white-space:pre-wrap}
+.cinput-wrap{border-top:1px solid #1E1E1E;padding-top:16px;margin-top:8px}
+.cactions{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px}
+.hint{font-size:11px;color:#333;font-family:monospace}
+.dot{display:inline-block;animation:pulse 1.4s infinite}
+.dot:nth-child(2){animation-delay:.3s}
+.dot:nth-child(3){animation-delay:.6s}
+@keyframes pulse{0%,100%{opacity:.2}50%{opacity:1}}
+.rep-eye{font-size:11px;letter-spacing:.3em;color:#C8A96E;margin-bottom:10px;font-family:monospace}
+.rep-title{font-size:24px;font-weight:400;color:#E8E4DC;margin-bottom:6px}
+.rep-date{font-size:13px;color:#6B6560;margin-bottom:32px}
+.r-h1{font-size:22px;font-weight:400;color:#E8E4DC;margin:36px 0 12px}
+.r-h2{font-size:11px;letter-spacing:.25em;font-family:monospace;text-transform:uppercase;margin:32px 0 10px}
+.r-bold{font-size:14px;font-weight:600;color:#E8E4DC;margin-bottom:6px;line-height:1.6}
+.r-p{font-size:15px;line-height:1.85;color:#A8A49C;margin-bottom:13px}
+.r-hr{height:1px;background:#1E1E1E;margin:22px 0}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
+.divider{height:1px;background:#1E1E1E;margin:40px 0}
+.section-eye{font-size:10px;letter-spacing:.2em;color:#6B6560;font-family:monospace;text-transform:uppercase;margin-bottom:16px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:8px}
+.stat{background:#111;padding:16px 20px;border-left:2px solid #1E1E1E}
+.stat-val{font-size:26px;font-weight:400;color:#E8E4DC;margin-bottom:4px}
+.stat-lbl{font-size:10px;letter-spacing:.15em;color:#6B6560;font-family:monospace;text-transform:uppercase}
+.insight-card{background:#111;border-left:2px solid #C8A96E;padding:16px 20px;margin-bottom:10px}
+.insight-tag{font-size:10px;letter-spacing:.15em;font-family:monospace;margin-bottom:7px;text-transform:uppercase}
+.insight-text{font-size:14px;line-height:1.72;color:#A8A49C}
+.phase-card{border:1px solid #1E1E1E;padding:18px 20px;margin-bottom:10px;display:flex;align-items:center;gap:16px;transition:border-color .2s}
+.phase-card.clickable{cursor:pointer}
+.phase-card.clickable:hover{border-color:#2A2A2A;background:#0F0F0F}
+.phase-icon{font-size:20px;flex-shrink:0;width:32px;text-align:center}
+.phase-body{flex:1;min-width:0}
+.phase-card-title{font-size:14px;color:#E8E4DC;margin-bottom:3px}
+.phase-card-sub{font-size:12px;color:#6B6560}
+.phase-actions{display:flex;gap:8px;flex-shrink:0}
+.prog-item{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.prog-dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:monospace;flex-shrink:0}
+.gen-status{font-size:12px;color:#C8A96E;font-family:monospace;margin:12px 0;min-height:20px}
+.dl-msg{font-size:12px;font-family:monospace;margin-top:12px;padding:10px 14px;border:1px solid #2A2A2A;color:#C8A96E}
+.welcome-eye{font-size:11px;letter-spacing:.3em;color:#C8A96E;margin-bottom:16px;font-family:monospace}
+.welcome-h{font-size:clamp(30px,5vw,50px);font-weight:400;line-height:1.15;margin-bottom:20px;white-space:pre-line}
+.welcome-sub{font-size:16px;color:#8B8178;line-height:1.75;margin-bottom:40px;max-width:520px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:24px;border-top:1px solid #1E1E1E;padding-top:40px;margin-top:8px;padding-bottom:60px}
+.ph-icon{font-size:20px;margin-bottom:7px}
+.ph-num{font-size:11px;color:#6B6560;font-family:monospace;margin-bottom:2px}
+.ph-title{font-size:15px;color:#E8E4DC;margin-bottom:2px}
+.ph-sub{font-size:12px;color:#6B6560}
+.ph-eye{font-size:11px;letter-spacing:.25em;font-family:monospace;margin-bottom:7px}
+.ph-h{font-size:28px;font-weight:400;margin-bottom:10px}
+.ph-desc{font-size:15px;color:#8B8178;line-height:1.75;margin-bottom:24px}
+.step-lbl{font-size:11px;color:#6B6560;font-family:monospace;letter-spacing:.1em;margin-bottom:32px}
+.back-link{font-size:11px;color:#6B6560;font-family:monospace;letter-spacing:.1em;cursor:pointer;padding:0;background:none;border:none;margin-bottom:24px;display:inline-block}
+.back-link:hover{color:#E8E4DC}
+.rerun-banner{background:#111;border:1px solid #2A2A2A;padding:14px 20px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rerun-text{font-size:13px;color:#8B8178;line-height:1.5}
+.api-setup{background:#111;border:1px solid #2A2A2A;padding:28px;margin-bottom:32px}
+.api-label{font-size:11px;letter-spacing:.2em;color:#C8A96E;font-family:monospace;margin-bottom:10px}
+.api-input{font-family:monospace;font-size:14px;letter-spacing:.05em}
+.api-note{font-size:12px;color:#6B6560;margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body><div id="root"></div>
+<script>
+const SK="eis_v8_standalone";
+let API_KEY=localStorage.getItem("eis_api_key")||"";
+
+const PHASES=[
+{id:1,key:"identity",title:"Identity",subtitle:"Who You Are",icon:"◈",color:"#C8A96E",
+desc:"We begin at the foundation. Your story, values, and the defining moments that shaped you as a leader.",
+fields:[
+{k:"name",l:"Full Name",t:"text",p:"Your name"},
+{k:"role",l:"Current Role & Company",t:"text",p:"CEO, Acme Corp"},
+{k:"industry",l:"Industry",t:"text",p:"e.g. SaaS, Healthcare, Finance"},
+{k:"yearsLeading",l:"Years in Leadership",t:"sel",o:["1-3 years","4-7 years","8-15 years","15+ years"]},
+{k:"companyStage",l:"Company Stage",t:"sel",o:["Pre-revenue","Early stage ($0-5M)","Growth ($5-50M)","Scale ($50M+)","Enterprise"]}
+],
+sys:p=>`You are an elite executive coach interviewing ${p.name||"the executive"}, a ${p.role||"CEO"} in ${p.industry||"business"}. Understand their identity as a leader — origin story, core values, defining moments.
+Ask ONE open-ended question at a time. No bullet points. 2-3 sentences max then your question. After 6-8 exchanges you'll have enough.
+Welcome them warmly and ask about the pivotal experience that most shaped their leadership identity.`,
+sections:[
+{id:"A",title:"CORE IDENTITY SIGNATURE",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}, ${p.role||"a leader"}:\n\n${h}\n\nWrite the CORE IDENTITY SIGNATURE — 3-4 substantial paragraphs capturing what makes this person fundamentally who they are as a leader. Their origin story distilled. Specific to what they actually said. Flowing paragraphs only, no headers.`},
+{id:"B",title:"FOUNDATIONAL VALUES",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n\n${h}\n\nWrite the FOUNDATIONAL VALUES — identify 3-5 core values with specific evidence from their exact words. For each value explain how it manifests in their leadership. 3-4 paragraphs total.`},
+{id:"C",title:"DEFINING EXPERIENCES",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n\n${h}\n\nWrite the DEFINING EXPERIENCES — the 2-3 experiences that most shaped their leadership identity. For each explain what it revealed and how it changed them. 3 paragraphs minimum.`},
+{id:"D",title:"IDENTITY STRENGTHS & HIDDEN TENSIONS",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n\n${h}\n\nWrite:\n\nIDENTITY STRENGTHS: what their identity wires them to do exceptionally well. 2 paragraphs.\n\nHIDDEN TENSIONS: contradictions that create blind spots or friction. Be direct and honest. 2 paragraphs.`},
+{id:"E",title:"THE PATTERN BENEATH THE PATTERN",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n\n${h}\n\nWrite THE PATTERN BENEATH THE PATTERN — what you observe that they likely don't fully see themselves. Direct, incisive, deeply honest. Most important section. 3-4 substantial paragraphs.`}
+]},
+{id:2,key:"psychology",title:"Psychology",subtitle:"How You're Wired",icon:"⬡",color:"#7B9E87",
+desc:"Your mental architecture — the emotional drivers, cognitive patterns, and shadow behaviors beneath your awareness.",
+fields:[
+{k:"biggestFear",l:"Your biggest fear as a leader",t:"text",p:"e.g. losing control, not being respected..."},
+{k:"energyDrain",l:"What drains your energy fastest?",t:"text",p:"e.g. conflict, repetitive meetings..."},
+{k:"stressResponse",l:"Under extreme stress, you:",t:"sel",o:["Withdraw and isolate","Overcontrol and micromanage","Become aggressive / combative","Freeze and avoid decisions","Overwork to escape the feeling"]}
+],
+sys:p=>`You are a depth psychologist and executive coach working with ${p.name||"the executive"}, ${p.role||"a leader"}. Map their psychological architecture — emotional drivers, fear structures, cognitive patterns, resistance mechanisms, shadow behaviors.
+Ask ONE powerful question at a time. Go beneath the surface. No lists. 2-3 sentences then your question. After 6-8 exchanges you'll have a rich psychological map.
+Begin by asking what emotion they work hardest to avoid feeling in their role.`,
+sections:[
+{id:"A",title:"CORE EMOTIONAL ARCHITECTURE",prompt:(p,h)=>`Identity context: ${String(p.phaseReports&&p.phaseReports[1]||"").slice(0,300)}\n\nConversation with ${p.name||"the executive"}:\n${h}\n\nWrite the CORE EMOTIONAL ARCHITECTURE — primary emotional drivers and needs shaping their decisions. 3-4 paragraphs.`},
+{id:"B",title:"FEAR STRUCTURE & COGNITIVE PATTERNS",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nFEAR STRUCTURE: fears stated and unstated that constrain them. 2-3 paragraphs.\n\nCOGNITIVE PATTERNS: how they process information and make decisions. 2 paragraphs.`},
+{id:"C",title:"SHADOW BEHAVIORS & RESISTANCE MECHANISMS",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nSHADOW BEHAVIORS: self-sabotaging patterns they repeat under pressure. Specific and direct. 2-3 paragraphs.\n\nRESISTANCE MECHANISMS: what they do to avoid discomfort and the cost. 2 paragraphs.`},
+{id:"D",title:"PSYCHOLOGICAL LEVERAGE POINTS & THE BLIND SPOT REPORT",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nPSYCHOLOGICAL LEVERAGE POINTS: the 3 most powerful levers for transformation with how to use each. 2-3 paragraphs.\n\nTHE BLIND SPOT REPORT: what this person fundamentally cannot see about themselves yet. State it plainly. Most important section. 3 paragraphs minimum.`}
+]},
+{id:3,key:"strategy",title:"Strategy",subtitle:"How You Think",icon:"◬",color:"#6B84A3",
+desc:"Your strategic mind — how you see the chessboard, make decisions, and create competitive advantage.",
+fields:[
+{k:"decisionStyle",l:"How you make your best decisions",t:"sel",o:["Analytical — data and frameworks first","Intuitive — gut feel with supporting data","Collaborative — I need key people's input","Deliberate — I sit with it until clear","Rapid — I decide fast and adjust"]},
+{k:"biggestWin",l:"Your biggest strategic win (1 sentence)",t:"text",p:"e.g. Pivoted to SaaS in 2019..."},
+{k:"strategicWeak",l:"Where you feel strategically weakest",t:"text",p:"e.g. long-term vision, capital allocation..."}
+],
+sys:p=>`You are a world-class strategic advisor exploring the strategic mind of ${p.name||"this executive"}, ${p.role||"a leader"} in ${p.industry||"business"}.
+Map how they think strategically — mental models, competitive thinking, genius zones, blind spots. ONE question at a time. Intellectually challenging. 2-3 sentences then question. After 6-8 exchanges you'll have a full map.
+Begin by asking about the strategic decision in the last 3 years they're most proud of.`,
+sections:[
+{id:"A",title:"STRATEGIC THINKING SIGNATURE & DECISION ARCHITECTURE",prompt:(p,h)=>`Prior context: ${String(p.phaseReports&&p.phaseReports[1]||"").slice(0,200)} ${String(p.phaseReports&&p.phaseReports[2]||"").slice(0,200)}\n\nConversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nSTRATEGIC THINKING SIGNATURE: how their mind operates at the strategic level. 2-3 paragraphs.\n\nDECISION-MAKING ARCHITECTURE: how they actually make decisions vs how they think they do. 2 paragraphs.`},
+{id:"B",title:"STRATEGIC GENIUS ZONE & DEAD ZONES",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nSTRATEGIC GENIUS ZONE: where their thinking is genuinely world-class. 2-3 paragraphs.\n\nSTRATEGIC DEAD ZONES: where their thinking consistently underperforms or creates problems. 2-3 paragraphs.`},
+{id:"C",title:"MENTAL MODELS, GAP ANALYSIS & RECOMMENDATIONS",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nCOMPETITIVE MENTAL MODELS: frameworks they use and which are outdated or missing. 2 paragraphs.\n\nTHE GAP BETWEEN VISION AND REALITY: how their strategic thinking fails to translate into outcomes. 2 paragraphs.\n\nSTRATEGIC RECOMMENDATIONS: the 3 most important shifts they need to make — specific and direct. 2 paragraphs.`}
+]},
+{id:4,key:"execution",title:"Execution",subtitle:"How You Operate",icon:"◫",color:"#A07D9E",
+desc:"The gap between vision and reality. How you actually operate, where energy leaks, and your real execution patterns.",
+fields:[
+{k:"typicalDay",l:"Describe your typical workday",t:"text",p:"e.g. Back-to-back meetings, some deep work..."},
+{k:"timeWaste",l:"Biggest time/energy drain in your week",t:"text",p:"e.g. email, unnecessary meetings..."},
+{k:"execScore",l:"Rate your personal execution (1-10)",t:"sel",o:["1-3: Struggling significantly","4-5: Below where I want to be","6-7: Decent but inconsistent","8-9: Strong and consistent","10: World-class execution"]}
+],
+sys:p=>`You are an elite performance coach mapping the execution reality of ${p.name||"this executive"}, ${p.role||"a leader"}.
+Understand the gap between vision and day-to-day execution. Where does energy leak? What patterns repeat? ONE question at a time. Probe beneath surface answers. 2-3 sentences then question. After 6-8 exchanges you'll have a clear picture.
+Begin by asking about the last week they felt they were operating at their genuine best.`,
+sections:[
+{id:"A",title:"EXECUTION OPERATING SYSTEM & HIGH-PERFORMANCE CONDITIONS",prompt:(p,h)=>`Prior context: ${String(p.phaseReports&&p.phaseReports[2]||"").slice(0,200)} ${String(p.phaseReports&&p.phaseReports[3]||"").slice(0,200)}\n\nConversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nEXECUTION OPERATING SYSTEM: how they actually get things done — real system not ideal. 2-3 paragraphs.\n\nHIGH-PERFORMANCE CONDITIONS: specific conditions under which they operate at their peak. 2 paragraphs.`},
+{id:"B",title:"EXECUTION LEAKS & SELF-SABOTAGE SEQUENCE",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nEXECUTION LEAKS: where time, energy, and focus consistently hemorrhage. 2-3 paragraphs.\n\nSELF-SABOTAGE SEQUENCE: the predictable pattern that emerges when execution breaks down. 2-3 paragraphs.`},
+{id:"C",title:"VISION-REALITY GAP, LEVERAGE POINTS & PERSONALIZED SYSTEM",prompt:(p,h)=>`Conversation with ${p.name||"the executive"}:\n${h}\n\nWrite:\n\nTHE VISION-REALITY GAP: the measurable gap between what they intend and what they actually do. 2 paragraphs.\n\nLEVERAGE POINTS: the 3-5 highest-leverage changes for immediate improvement. 2 paragraphs.\n\nPERSONALIZED EXECUTION SYSTEM: a custom execution architecture built specifically for this person's psychology and patterns. Concrete and specific, not generic. 3 paragraphs.`}
+]},
+{id:5,key:"mastery",title:"Mastery",subtitle:"Your Highest Expression",icon:"✦",color:"#C8785A",
+desc:"Legacy, highest potential, and the integrated execution system that brings everything together.",
+fields:[
+{k:"legacy",l:"What you want to be remembered for",t:"text",p:"Your legacy in one sentence..."},
+{k:"highestVersion",l:"Describe the highest version of yourself as a leader",t:"text",p:"What does the best version of you look like?"},
+{k:"fiveYear",l:"What success looks like in 5 years",t:"text",p:"Be specific..."}
+],
+sys:p=>`You are a visionary mentor — part philosopher, part elite coach. You have studied ${p.name||"this leader"} across four deep phases.
+Explore their highest expression — legacy, fullest potential, what stands between who they are and who they're capable of becoming. ONE powerful question at a time. 2-3 sentences then question. After 6-8 exchanges you'll have what you need.
+Begin by asking what they want to create in the world that only they can create.`,
+sections:[
+{id:"A",title:"EXECUTIVE SUMMARY",prompt:(p,h)=>{
+const ctx=Object.entries(p.phaseReports||{}).map(([id,r])=>{const n={1:"Identity",2:"Psychology",3:"Strategy",4:"Execution"};return`[${n[id]||"Phase "+id}]: ${String(r).slice(0,400)}`;}).join("\n");
+return`Final profile for ${p.name||"the executive"}, ${p.role||"a leader"}. Industry: ${p.industry||"N/A"}. Legacy: ${(p.formData&&p.formData.mastery&&p.formData.mastery.legacy)||"N/A"}.\n\nPrior phases:\n${ctx}\n\nFinal conversation:\n${h}\n\nWrite the EXECUTIVE SUMMARY — the 5 most important things to know about this person. What makes them singular. 4 substantial paragraphs.`}},
+{id:"B",title:"IDENTITY SIGNATURE & PSYCHOLOGICAL ARCHITECTURE",prompt:(p,h)=>{
+const ctx=Object.entries(p.phaseReports||{}).map(([id,r])=>{const n={1:"Identity",2:"Psychology",3:"Strategy",4:"Execution"};return`[${n[id]||"Phase "+id}]: ${String(r).slice(0,350)}`;}).join("\n");
+return`Profile context:\n${ctx}\n\nWrite:\n\nIDENTITY SIGNATURE: who ${p.name||"this executive"} is at their core, origin, values, what forged them. 3 paragraphs.\n\nPSYCHOLOGICAL ARCHITECTURE: how they're wired, emotional drivers, fears, shadow patterns. 3 paragraphs.`}},
+{id:"C",title:"STRATEGIC GENIUS, BLIND SPOTS & EXECUTION REALITY",prompt:(p,h)=>{
+const ctx=Object.entries(p.phaseReports||{}).map(([id,r])=>{const n={1:"Identity",2:"Psychology",3:"Strategy",4:"Execution"};return`[${n[id]||"Phase "+id}]: ${String(r).slice(0,300)}`;}).join("\n");
+return`Profile context:\n${ctx}\n\nWrite:\n\nSTRATEGIC GENIUS & BLIND SPOTS: where ${p.name||"this executive"}'s mind is exceptional and where it fails them. 3 paragraphs.\n\nEXECUTION REALITY: their real operating system and vision-reality gap. 2 paragraphs.`}},
+{id:"D",title:"THE HIDDEN OBSTACLE & HIGHEST EXPRESSION",prompt:(p,h)=>{
+const ctx=Object.entries(p.phaseReports||{}).map(([id,r])=>{const n={1:"Identity",2:"Psychology",3:"Strategy",4:"Execution"};return`[${n[id]||"Phase "+id}]: ${String(r).slice(0,300)}`;}).join("\n");
+return`Profile context:\n${ctx}\n\nFinal conversation:\n${h}\n\nWrite:\n\nTHE HIDDEN OBSTACLE: the ONE primary constraint on ${p.name||"this executive"}'s growth. Specific, direct, unflinching. 3-4 paragraphs.\n\nHIGHEST EXPRESSION: what they're capable of at their absolute best. 3 paragraphs.`}},
+{id:"E",title:"INTEGRATED EXECUTION SYSTEM & LEGACY ARCHITECTURE",prompt:(p,h)=>{
+const ctx=Object.entries(p.phaseReports||{}).map(([id,r])=>{const n={1:"Identity",2:"Psychology",3:"Strategy",4:"Execution"};return`[${n[id]||"Phase "+id}]: ${String(r).slice(0,300)}`;}).join("\n");
+const fd=p.formData&&p.formData.mastery||{};
+return`Profile context:\n${ctx}\n\nLegacy: ${fd.legacy||"N/A"}. Highest version: ${fd.highestVersion||"N/A"}. 5-year vision: ${fd.fiveYear||"N/A"}.\n\nFinal conversation:\n${h}\n\nWrite:\n\nINTEGRATED EXECUTION SYSTEM: custom-designed for ${p.name||"this executive"} — optimal daily rhythm, 3 non-negotiables, specific self-sabotage interrupt, 90-day transformation priority. Concrete and specific, not generic. 4 paragraphs.\n\nLEGACY ARCHITECTURE: what they are uniquely positioned to build and leave behind. 2 paragraphs.\n\nClose with a single powerful sentence addressed directly to ${p.name||"the executive"}.`}}
+]}
+];
+
+let S={
+screen:"setup",
+profile:{formData:{},phaseReports:{},phaseConversations:{},completedPhases:[]},
+phaseIdx:0,formVals:{},msgs:[],input:"",loading:false,report:"",genStatus:"",dlMsg:"",exchanges:0,
+viewingPhaseReport:null
+};
+
+function loadSt(){
+try{const s=localStorage.getItem(SK);if(s)return JSON.parse(s);}catch{}
+return null;
+}
+function saveSt(p){
+try{localStorage.setItem(SK,JSON.stringify(p));}catch{}
+}
+async function ai(messages,system){
+const r=await fetch("https://api.anthropic.com/v1/messages",{
+method:"POST",
+headers:{"Content-Type":"application/json","x-api-key":API_KEY,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1500,system,messages})
+});
+const d=await r.json();
+if(!r.ok)throw new Error(d.error?.message||"API error");
+return d.content?.[0]?.text||"";
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function md(text,ac){
+if(!text)return"";
+ac=ac||"#C8A96E";
+return text.split("\n").map(line=>{
+if(line.startsWith("# "))return`<div class="r-h1">${esc(line.slice(2))}</div>`;
+if(/^#{2,3}\s/.test(line))return`<div class="r-h2" style="color:${ac}">${esc(line.replace(/^#+\s/,""))}</div>`;
+if(line.trim()==="---")return`<div class="r-hr"></div>`;
+if(line.trim()==="")return`<div style="height:9px"></div>`;
+if(/^\*\*[^*]+\*\*$/.test(line.trim()))return`<div class="r-bold">${esc(line.trim().slice(2,-2))}</div>`;
+const r=line.replace(/\*\*([^*]+)\*\*/g,(_,t)=>`<strong style="color:#E8E4DC;font-weight:600">${esc(t)}</strong>`);
+return`<p class="r-p">${r}</p>`;
+}).join("");
+}
+function pbar(activeIdx,completedIds){
+return PHASES.map((p,i)=>{
+const done=completedIds.includes(p.id);const active=i===activeIdx;
+return`<div class="pseg" style="background:${done||active?p.color:"#1E1E1E"};opacity:${active?1:done?.7:1}"></div>`;
+}).join("");
+}
+function extractInsight(reportText){
+if(!reportText)return null;
+const clean=reportText.replace(/\*\*[^*]+\*\*/g,"").replace(/^#+\s.*/gm,"").trim();
+const sentences=clean.split(/(?<=[.!?])\s+/);
+for(let s of sentences){const t=s.trim();if(t.length>60&&t.length<320&&!t.startsWith("["))return t;}
+return null;
+}
+function buildDownloadHTML(reportText,profile){
+const name=profile.name||"Executive";const role=profile.role||"";
+const date=new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+const bodyHtml=reportText.split("\n").map(line=>{
+if(line.startsWith("# "))return`<h1>${line.slice(2)}</h1>`;
+if(/^#{2,3}\s/.test(line))return`<h2>${line.replace(/^#+\s/,"")}</h2>`;
+if(line.trim()==="---")return`<hr>`;if(line.trim()==="")return`<div class="sp"></div>`;
+if(/^\*\*[^*]+\*\*$/.test(line.trim()))return`<h3>${line.trim().slice(2,-2)}</h3>`;
+return`<p>${line.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")}</p>`;
+}).join("\n");
+return`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${name} — Executive Intelligence Profile</title><style>body{font-family:Georgia,serif;max-width:800px;margin:0 auto;padding:60px 48px;background:#fff;color:#1a1a1a;line-height:1.7}.cover{border-bottom:3px solid #C8A96E;padding-bottom:40px;margin-bottom:48px}.eyebrow{font-size:11px;letter-spacing:.3em;color:#C8A96E;font-family:monospace;text-transform:uppercase;margin-bottom:12px}.cover-name{font-size:36px;font-weight:400;color:#0D0D0D;margin-bottom:8px}.cover-role{font-size:16px;color:#888}.cover-date{font-size:13px;color:#aaa;margin-top:4px}h1{font-size:26px;font-weight:400;color:#0D0D0D;margin:40px 0 14px;border-bottom:1px solid #eee;padding-bottom:10px}h2{font-size:11px;letter-spacing:.25em;font-family:monospace;text-transform:uppercase;color:#C8A96E;margin:32px 0 10px}h3{font-size:15px;font-weight:600;color:#0D0D0D;margin:20px 0 6px}p{font-size:15px;line-height:1.85;color:#333;margin-bottom:14px}hr{border:none;border-top:1px solid #eee;margin:24px 0}.sp{height:8px}strong{color:#0D0D0D;font-weight:600}@media print{body{padding:40px}}</style></head><body><div class="cover"><div class="eyebrow">Executive Intelligence Profile</div><div class="cover-name">${name}</div><div class="cover-role">${role}</div><div class="cover-date">${date}</div></div>${bodyHtml}</body></html>`;
+}
+function doDownload(){
+const allReports=PHASES.map(p=>{const r=S.profile.phaseReports&&S.profile.phaseReports[p.id];if(!r)return"";return`# ${p.title.toUpperCase()} — ${p.subtitle.toUpperCase()}\n\n${r}`;}).filter(Boolean).join("\n\n---\n\n");
+const content=allReports||S.report||"";
+if(!content.trim()){S.dlMsg="No report content to download yet.";render();setTimeout(()=>{S.dlMsg="";render();},3000);return;}
+const html=buildDownloadHTML(content,S.profile);
+const name=(S.profile.name||"Executive").replace(/\s+/g,"_");
+const uri="data:text/html;charset=utf-8,"+encodeURIComponent(html);
+const a=document.createElement("a");a.href=uri;a.download=`${name}_Intelligence_Profile.html`;a.style.display="none";
+document.body.appendChild(a);a.click();document.body.removeChild(a);
+S.dlMsg="✓ Download started. Open the .html file in your browser, or print to PDF with Cmd+P.";
+render();setTimeout(()=>{S.dlMsg="";render();},6000);
+}
+
+function render(){
+const root=document.getElementById("root");
+const ph=PHASES[S.phaseIdx];
+const completed=S.profile.completedPhases||[];
+const allDone=completed.length>=5&&PHASES.every(p=>completed.includes(p.id));
+
+// ── API SETUP SCREEN ─────────────────────────────────
+if(S.screen==="setup"){
+root.innerHTML=`
+<div class="hdr"><div class="logo">Executive Intelligence System</div></div>
+<div class="main" style="padding-top:60px">
+<div class="welcome-eye">EXECUTIVE INTELLIGENCE SYSTEM</div>
+<h1 class="welcome-h">The system that knows you\nbetter than you know yourself.</h1>
+<p class="welcome-sub">Before we begin, you need to enter your Anthropic API key. This connects the system to Claude, the AI that powers every conversation and report.</p>
+<div class="api-setup">
+<div class="api-label">YOUR ANTHROPIC API KEY</div>
+<input class="fi api-input" type="password" placeholder="sk-ant-..." id="apiKeyInput" value="${esc(API_KEY)}" oninput="API_KEY=this.value">
+<div class="api-note">
+Your key is stored only in your browser — never sent anywhere except directly to Anthropic.<br><br>
+Don't have a key? Go to <strong>console.anthropic.com</strong> → sign up → click "API Keys" → create a new key → paste it above.
+</div>
+</div>
+<button class="btn" style="background:#C8A96E;color:#0D0D0D" onclick="saveApiKey()">Save & Enter the System →</button>
+</div>`;
+return;
+}
+
+// ── WELCOME / DASHBOARD ──────────────────────────────
+if(S.screen==="welcome"){
+const has=completed.length>0;
+const name=S.profile.name||"";
+const nextIdx=PHASES.findIndex(p=>!completed.includes(p.id));
+const safeNext=nextIdx<0?null:nextIdx;
+const sectionCount=completed.length*4;
+const depthPct=Math.round((completed.length/5)*100);
+const progRows=has?PHASES.map(p=>{
+const done=completed.includes(p.id);
+return`<div class="prog-item" style="opacity:${done?1:.3}">
+<div class="prog-dot" style="background:${done?p.color:"#1E1E1E"};color:${done?"#0D0D0D":"#6B6560"}">${done?"✓":p.id}</div>
+<div style="flex:1"><div style="font-size:14px;color:${done?"#E8E4DC":"#6B6560"}">${p.title} — ${p.subtitle}</div>
+${done?`<div style="font-size:11px;color:#6B6560;margin-top:2px">${p.sections.length} sections generated</div>`:""}</div>
+<div style="font-size:10px;color:${done?p.color:"#333"};font-family:monospace;letter-spacing:.1em">${done?"COMPLETE":"PENDING"}</div>
+</div>`;}).join(""):"";
+const insightCards=has?PHASES.filter(p=>completed.includes(p.id)&&S.profile.phaseReports&&S.profile.phaseReports[p.id]).map(p=>{
+const insight=extractInsight(S.profile.phaseReports[p.id]);if(!insight)return"";
+return`<div class="insight-card" style="border-left-color:${p.color}"><div class="insight-tag" style="color:${p.color}">${p.icon} ${p.title.toUpperCase()}</div><div class="insight-text">${esc(insight)}</div></div>`;
+}).filter(Boolean).join(""):"";
+const phaseCards=has?PHASES.map(p=>{
+const done=completed.includes(p.id);
+return`<div class="phase-card${done?" clickable":""}" ${done?`onclick="viewPhaseReport(${p.id})"`:""}style="opacity:${done?1:.35}">
+<div class="phase-icon" style="color:${p.color}">${p.icon}</div>
+<div class="phase-body"><div class="phase-card-title">${p.title} — ${p.subtitle}</div>
+<div class="phase-card-sub">${done?"Click to view report · Re-run to deepen":p.desc.slice(0,60)+"..."}</div></div>
+<div class="phase-actions">${done?`<button class="btn-sm" onclick="event.stopPropagation();rerunPhase(${p.id-1})">Re-run</button>
+<button class="btn-sm" style="color:${p.color};border-color:${p.color}33" onclick="event.stopPropagation();viewPhaseReport(${p.id})">View →</button>`
+:`<span style="font-size:10px;color:#333;font-family:monospace">PENDING</span>`}</div></div>`;}).join(""):"";
+root.innerHTML=`
+<div class="hdr"><div class="logo">Executive Intelligence System</div><div class="badge">${has?completed.length+"/5 PHASES":""}</div></div>
+<div class="main" style="padding-top:52px">
+<div class="welcome-eye">EXECUTIVE INTELLIGENCE SYSTEM</div>
+<h1 class="welcome-h">${has&&name?`Welcome back,\n${name.split(" ")[0]}.`:"The system that knows you\nbetter than you know yourself."}</h1>
+<p class="welcome-sub">${has?(allDone?`All 5 phases complete. Your full intelligence profile is ready.`:`You've completed ${completed.length} of 5 phases. Your profile continues to build.`):"A five-phase journey through identity, psychology, strategy, execution, and mastery — designed for CEOs who demand more from themselves."}</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:${has?"40px":"0"}">
+${has?(allDone?`<button class="btn" style="background:#C8785A;color:#0D0D0D" onclick="showFinal()">View Full Profile →</button>
+<button class="btn-out" onclick="doDownload()">⬇ Download Profile</button>
+<button class="btn-ghost" onclick="resetAll()">Start Over</button>`
+:`<button class="btn" style="background:#C8A96E;color:#0D0D0D" onclick="beginPhase(${safeNext})">Continue Phase ${safeNext!==null?safeNext+1:""} →</button>
+<button class="btn-out" onclick="showFinal()">View Progress</button>
+<button class="btn-ghost" onclick="resetAll()">Start Over</button>`)
+:`<button class="btn" style="background:#C8A96E;color:#0D0D0D" onclick="beginPhase(0)">Begin Phase 1 →</button>`}
+</div>
+${S.dlMsg?`<div class="dl-msg" style="margin-bottom:32px">${esc(S.dlMsg)}</div>`:""}
+${has?`
+<div class="divider"></div>
+<div class="section-eye">PROFILE STATS</div>
+<div class="stat-row">
+<div class="stat" style="border-left-color:#C8A96E"><div class="stat-val">${completed.length}/5</div><div class="stat-lbl">Phases Complete</div></div>
+<div class="stat" style="border-left-color:#7B9E87"><div class="stat-val">${sectionCount}</div><div class="stat-lbl">Report Sections</div></div>
+<div class="stat" style="border-left-color:#C8785A"><div class="stat-val">${depthPct}%</div><div class="stat-lbl">Profile Depth</div></div>
+</div>
+<div class="divider"></div>
+<div class="section-eye">YOUR JOURNEY</div>
+${progRows}
+${insightCards?`<div class="divider"></div><div class="section-eye">KEY INTELLIGENCE</div>
+<p style="font-size:13px;color:#6B6560;margin-bottom:20px">Leading insight from each completed phase.</p>${insightCards}`:""}
+<div class="divider"></div>
+<div class="section-eye">PHASE REPORTS</div>
+<p style="font-size:13px;color:#6B6560;margin-bottom:20px">View any completed report or re-run a phase to deepen the analysis.</p>
+${phaseCards}`:`<div class="pgrid">${PHASES.map(p=>`<div><div class="ph-icon" style="color:${p.color}">${p.icon}</div><div class="ph-num">PHASE ${p.id}</div><div class="ph-title">${p.title}</div><div class="ph-sub">${p.subtitle}</div></div>`).join("")}</div>`}
+</div>`;
+return;
+}
+
+if(S.screen==="viewReport"){
+const pid=S.viewingPhaseReport;const viewPh=PHASES.find(p=>p.id===pid);
+if(!viewPh){go("welcome");return;}
+const rep=S.profile.phaseReports&&S.profile.phaseReports[pid]||"";
+root.innerHTML=`
+<div class="hdr"><div class="logo">${viewPh.icon} ${viewPh.title} Report</div><div class="badge">PHASE ${pid} OF 5</div></div>
+<div class="main" style="padding-top:32px">
+<button class="back-link" onclick="go('welcome')">← Back to Dashboard</button>
+<div class="rerun-banner"><div class="rerun-text">Want deeper insights? Re-run this phase to generate an updated report.</div>
+<button class="btn-sm" style="color:${viewPh.color};border-color:${viewPh.color}55;flex-shrink:0" onclick="rerunPhase(${pid-1})">Re-run Phase ${pid}</button></div>
+<div class="rep-eye">PHASE ${pid} — ${viewPh.title.toUpperCase()} REPORT</div>
+<div class="rep-title">${esc(viewPh.subtitle)} Intelligence Report</div>
+<div class="rep-date">${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div>
+<div>${md(rep,viewPh.color)}</div>
+${S.dlMsg?`<div class="dl-msg">${esc(S.dlMsg)}</div>`:""}
+<div class="btns"><button class="btn" style="background:${viewPh.color};color:#0D0D0D" onclick="doDownload()">⬇ Download Full Profile</button>
+<button class="btn-out" onclick="go('welcome')">← Dashboard</button></div></div>`;
+return;
+}
+
+if(S.screen==="form"){
+const fields=ph.fields.map(f=>{
+if(f.t==="sel"){const opts=f.o.map(o=>`<option value="${esc(o)}"${S.formVals[f.k]===o?" selected":""}>${esc(o)}</option>`).join("");
+return`<div class="fgrp"><label class="lbl">${esc(f.l)}</label><select class="fi" style="--ac:${ph.color}" onchange="sv('${f.k}',this.value)"><option value="">Select...</option>${opts}</select></div>`;}
+return`<div class="fgrp"><label class="lbl">${esc(f.l)}</label><input class="fi" style="--ac:${ph.color}" type="text" placeholder="${esc(f.p)}" value="${esc(S.formVals[f.k]||"")}" oninput="sv('${f.k}',this.value)" onkeydown="if(event.key==='Enter')doForm()"></div>`;
+}).join("");
+root.innerHTML=`
+<div class="hdr"><div class="logo">Executive Intelligence System</div><div class="badge">PHASE ${ph.id} OF 5</div></div>
+<div class="main"><div class="pbar">${pbar(S.phaseIdx,completed)}</div>
+<div style="padding-top:8px">
+<div class="ph-eye" style="color:${ph.color}">PHASE ${ph.id} — ${ph.title.toUpperCase()}</div>
+<h2 class="ph-h" style="color:#E8E4DC">${esc(ph.subtitle)}</h2>
+<p class="ph-desc">${esc(ph.desc)}</p>
+<div class="step-lbl">STEP 1 OF 2 — BASELINE</div>
+${fields}
+<div style="display:flex;gap:12px;align-items:center;margin-top:32px">
+<button class="btn" style="background:${ph.color};color:#0D0D0D" onclick="doForm()" ${S.loading?"disabled":""}>${S.loading?"Loading...":"Begin Conversation →"}</button>
+<button class="btn-ghost" onclick="go('welcome')">← Back</button>
+</div></div></div>`;
+return;
+}
+
+if(S.screen==="chat"){
+const msgs=S.msgs.map(m=>{
+const isAI=m.role==="assistant";
+if(isAI)return`<div class="chat-ai" style="border-left-color:${ph.color}"><div class="crole" style="color:${ph.color}">Intelligence System</div><div class="ctext">${esc(m.content)}</div></div>`;
+return`<div class="chat-user"><div class="crole" style="color:#6B6560">${esc(S.profile.name||"You")}</div><div class="ctext">${esc(m.content)}</div></div>`;
+}).join("");
+const loadingDot=S.loading?`<div class="chat-ai" style="border-left-color:${ph.color}"><div class="crole" style="color:${ph.color}">Intelligence System</div><div class="ctext"><span class="dot">●</span><span class="dot">●</span><span class="dot">●</span></div></div>`:"";
+const canRep=S.exchanges>=5;
+root.innerHTML=`
+<div class="hdr"><div class="logo">${ph.icon} ${ph.title}</div><div class="badge">${canRep?"READY TO REPORT":`${S.exchanges}/6 EXCHANGES`}</div></div>
+<div class="main"><div class="pbar">${pbar(S.phaseIdx,completed)}</div>
+<div class="ph-eye" style="color:${ph.color};margin-bottom:20px">PHASE ${ph.id} — ${ph.subtitle.toUpperCase()} — CONVERSATION</div>
+<div id="msgs">${msgs}${loadingDot}</div>
+<div class="cinput-wrap">
+<textarea class="fi" id="ci" placeholder="Your response..." rows="2" style="--ac:${ph.color}" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doSend()}" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(S.input)}</textarea>
+<div class="cactions"><span class="hint">ENTER TO SEND · SHIFT+ENTER NEW LINE</span>
+<div style="display:flex;gap:8px;align-items:center">
+${canRep?`<button class="btn" style="background:${ph.color};color:#0D0D0D;padding:10px 20px" onclick="doReport()" ${S.loading?"disabled":""}>${S.loading?"Generating...":"Generate Report →"}</button>`:""}
+<button class="btn-out" onclick="doSend()" ${S.loading||!S.input.trim()?"disabled":""}>Send →</button>
+</div></div>
+${S.genStatus?`<div class="gen-status">${esc(S.genStatus)}</div>`:""}
+</div></div>`;
+setTimeout(()=>{const el=document.getElementById("msgs");if(el)el.scrollTop=el.scrollHeight;},50);
+return;
+}
+
+if(S.screen==="report"){
+const isLast=ph.id===5;const nextPh=S.phaseIdx<4?PHASES[S.phaseIdx+1]:null;const ac=isLast?"#C8785A":ph.color;
+root.innerHTML=`
+<div class="hdr"><div class="logo">Phase ${ph.id} Complete</div><div class="badge">${isLast?"FINAL REPORT":"CHECKPOINT REPORT"}</div></div>
+<div class="main"><div class="pbar">${pbar(S.phaseIdx,PHASES.map(p=>p.id))}</div>
+<div class="rep-eye">${isLast?"COMPLETE INTELLIGENCE PROFILE":`PHASE ${ph.id} — ${ph.title.toUpperCase()} REPORT`}</div>
+<div class="rep-title">${isLast?`${esc(S.profile.name||"Executive")} — Intelligence Profile`:esc(ph.subtitle)+" Intelligence Report"}</div>
+<div class="rep-date">${new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div>
+<div>${md(S.report,ac)}</div>
+${S.dlMsg?`<div class="dl-msg">${esc(S.dlMsg)}</div>`:""}
+<div class="btns">
+${isLast?`<button class="btn" style="background:${ac};color:#0D0D0D" onclick="showFinal()">View Full Profile →</button>
+<button class="btn-out" onclick="doDownload()">⬇ Download Profile</button>
+<button class="btn-ghost" onclick="go('welcome')">← Dashboard</button>`
+:(nextPh?`<button class="btn" style="background:${nextPh.color};color:#0D0D0D" onclick="nextPhase()">Continue to Phase ${ph.id+1}: ${nextPh.title} →</button>
+<button class="btn-out" onclick="doDownload()">⬇ Download Report</button>
+<button class="btn-ghost" onclick="go('welcome')">← Dashboard</button>`
+:`<button class="btn" style="background:#C8785A;color:#0D0D0D" onclick="showFinal()">View Full Profile →</button>
+<button class="btn-out" onclick="doDownload()">⬇ Download</button>
+<button class="btn-ghost" onclick="go('welcome')">← Dashboard</button>`)}
+</div></div>`;
+return;
+}
+
+if(S.screen==="final"){
+const allReports=PHASES.map(p=>{const r=S.profile.phaseReports&&S.profile.phaseReports[p.id];if(!r)return"";return`**${p.title.toUpperCase()} — ${p.subtitle.toUpperCase()}**\n\n${r}`;}).filter(Boolean).join("\n\n---\n\n");
+const rep=allReports||"Complete all 5 phases to see your full profile here.";
+root.innerHTML=`
+<div class="hdr"><div class="logo">Executive Intelligence System</div><div class="badge">COMPLETE</div></div>
+<div class="main" style="padding-top:32px">
+<button class="back-link" onclick="go('welcome')">← Back to Dashboard</button>
+<div class="rep-eye">COMPLETE INTELLIGENCE PROFILE</div>
+<div class="rep-title">${esc(S.profile.name||"Executive")}</div>
+<div class="rep-date">${esc(S.profile.role||"")}</div>
+<div style="display:flex;gap:8px;margin-bottom:28px">${PHASES.map(p=>`<span style="color:${p.color};font-size:18px">${p.icon}</span>`).join("")}</div>
+<div>${md(rep,"#C8785A")}</div>
+${S.dlMsg?`<div class="dl-msg">${esc(S.dlMsg)}</div>`:""}
+<div class="btns"><button class="btn" style="background:#C8A96E;color:#0D0D0D" onclick="doDownload()">⬇ Download Full Profile</button>
+<button class="btn-out" onclick="go('welcome')">← Dashboard</button></div></div>`;
+return;
+}
+}
+
+function go(s){S.screen=s;S.dlMsg="";render();}
+function sv(k,v){S.formVals[k]=v;}
+function saveApiKey(){
+API_KEY=document.getElementById("apiKeyInput")?.value||API_KEY;
+if(!API_KEY.trim()){alert("Please enter your API key first.");return;}
+localStorage.setItem("eis_api_key",API_KEY);
+S.screen="welcome";render();
+}
+function beginPhase(idx){
+if(idx===null||idx===undefined||idx<0||idx>=PHASES.length){showFinal();return;}
+S.phaseIdx=idx;S.formVals={};S.msgs=[];S.input="";S.exchanges=0;S.report="";S.genStatus="";S.dlMsg="";S.screen="form";render();
+}
+function rerunPhase(idx){if(idx<0||idx>=PHASES.length)return;S.phaseIdx=idx;S.formVals={};S.msgs=[];S.input="";S.exchanges=0;S.report="";S.genStatus="";S.dlMsg="";S.screen="form";render();}
+function viewPhaseReport(phaseId){S.viewingPhaseReport=phaseId;S.screen="viewReport";render();}
+function resetAll(){S.profile={formData:{},phaseReports:{},phaseConversations:{},completedPhases:[]};saveSt(S.profile);S.screen="welcome";S.dlMsg="";render();}
+function showFinal(){S.dlMsg="";S.screen="final";render();}
+function nextPhase(){if(S.phaseIdx>=4){showFinal();return;}beginPhase(S.phaseIdx+1);}
+
+async function doForm(){
+if(S.loading)return;
+const ph=PHASES[S.phaseIdx];
+const nfd=Object.assign({},S.profile.formData,{[ph.key]:S.formVals});
+S.profile=Object.assign({},S.profile,S.formVals,{formData:nfd});
+saveSt(S.profile);S.loading=true;S.screen="chat";S.msgs=[];render();
+try{const first=await ai([{role:"user",content:"Begin."}],ph.sys(S.profile));S.msgs=[{role:"assistant",content:first}];}
+catch(e){S.msgs=[{role:"assistant",content:"I'm ready. Let's begin — what moment in your leadership journey would you most want to explore today?"}];}
+S.loading=false;render();
+}
+async function doSend(){
+const inp=document.getElementById("ci");const text=inp?inp.value.trim():S.input.trim();
+if(!text||S.loading)return;S.input="";
+const ph=PHASES[S.phaseIdx];
+S.msgs=[...S.msgs,{role:"user",content:text}];S.loading=true;S.exchanges++;render();
+try{
+const apiMsgs=S.msgs.map(m=>({role:m.role,content:m.content}));let reply;
+if(S.exchanges===6){reply=await ai([...apiMsgs,{role:"user",content:"We've covered the key ground. Share your final insight and let them know they can click Generate Report when ready."}],ph.sys(S.profile));}
+else{reply=await ai(apiMsgs,ph.sys(S.profile));}
+S.msgs=[...S.msgs,{role:"assistant",content:reply}];
+}catch(e){S.msgs=[...S.msgs,{role:"assistant",content:"Take your time with that. What else comes to mind?"}];}
+S.loading=false;render();
+}
+async function doReport(){
+if(S.loading)return;S.loading=true;render();
+const ph=PHASES[S.phaseIdx];
+const trimmed=S.msgs.slice(-10);
+const convo=trimmed.map(m=>`${m.role==="user"?S.profile.name||"Executive":"Coach"}: ${m.content}`).join("\n\n");
+const sys="You are a master executive profiler. Write the requested section with depth and specificity. Be direct and incisive. Tie every insight back to what this specific person actually revealed. Write in flowing paragraphs — no bullet points, no headers inside the response.";
+let fullReport="";
+try{
+for(let i=0;i<ph.sections.length;i++){
+const sec=ph.sections[i];S.genStatus=`Generating section ${i+1} of ${ph.sections.length}: ${sec.title}...`;render();
+const txt=await ai([{role:"user",content:sec.prompt(S.profile,convo)}],sys);
+fullReport+=`\n\n**${sec.title}**\n\n${txt}`;
+}
+S.genStatus="";S.report=fullReport.trim();
+const newReports=Object.assign({},S.profile.phaseReports,{[ph.id]:S.report});
+const newConvos=Object.assign({},S.profile.phaseConversations,{[ph.key]:S.msgs});
+const newCompleted=[...new Set([...(S.profile.completedPhases||[]),ph.id])];
+S.profile=Object.assign({},S.profile,{phaseReports:newReports,phaseConversations:newConvos,completedPhases:newCompleted});
+saveSt(S.profile);S.screen="report";
+}catch(e){S.report="Error generating one or more sections. Please try again.";S.genStatus="";S.screen="report";}
+S.loading=false;render();
+}
+
+// Init
+const stored=loadSt();
+if(stored&&stored.name){S.profile=stored;}
+if(API_KEY){S.screen="welcome";}else{S.screen="setup";}
+render();
+</script>
+</body></html>
